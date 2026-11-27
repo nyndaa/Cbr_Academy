@@ -39,13 +39,20 @@ qs.forEach((q,x)=>{const a=QA[m[0]+"."+x];h+=`<div class="q"><p>${x+1}. ${q[0]}<
 return h+`<h3>Sumber belajar</h3><div class="res">`+(R[m[0]]||[]).concat(RD).map(r=>`<a target="_blank" rel="noopener" href="${r[1]}">${r[0]}</a>`).join("")+"</div></div></section>"}
 
 /* ---------- Beranda ---------- */
-function scr(){const el=$("ldt");if(!el||reduce)return;const T="CYBERPATH",G="01#$%&@*<>/";let n=-3;const iv=setInterval(()=>{n+=.28;el.textContent=[...T].map((c,i)=>i<n?c:G[Math.random()*G.length|0]).join("");if(n>T.length){clearInterval(iv);el.textContent=T}},45)}
+function net(){const c=$("nw");if(!c||reduce)return;const x=c.getContext("2d");let w,h,P=[],mx=-9e3,my=-9e3;
+const rs=()=>{w=c.width=c.offsetWidth;h=c.height=c.offsetHeight;P=Array.from({length:Math.min(70,w/18|0)},()=>({x:Math.random()*w,y:Math.random()*h,vx:Math.random()-.5,vy:Math.random()-.5}))};rs();addEventListener("resize",rs);
+c.parentNode.onmousemove=e=>{const r=c.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top};c.parentNode.onmouseleave=()=>{mx=my=-9e3};
+(function f(){if(!c.isConnected)return;const k=getComputedStyle(c).color;x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle=k;
+P.forEach((p,i)=>{p.x+=p.vx*.3;p.y+=p.vy*.3;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;x.globalAlpha=.6;x.beginPath();x.arc(p.x,p.y,1.8,0,7);x.fill();
+for(let j=i+1;j<P.length;j++){const d=Math.hypot(p.x-P[j].x,p.y-P[j].y);if(d<120){x.globalAlpha=(1-d/120)*.35;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(P[j].x,P[j].y);x.stroke()}}
+const d=Math.hypot(p.x-mx,p.y-my);if(d<160){x.globalAlpha=(1-d/160)*.9;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(mx,my);x.stroke()}});requestAnimationFrame(f)})()}
 function start(n){document.body.classList.add("out");setTimeout(()=>go(n),reduce?0:550)}
 
 function view(){$("al").style.display=$("ar").style.display=cur?"":"none";
 if(!cur){const a=all(),nx=D.find(m=>dn(m)<tot(m))||D[0],p=a[0]/a[1],pc=Math.round(p*100);
 document.body.classList.add("land");
-$("main").innerHTML=`<section class="ld"><div class="ldc"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4 7 10v12c0 11 7 18 17 22 10-4 17-11 17-22V10L24 4Z"/><path d="m16 24 6 6 11-12"/></svg><h1 id="ldt">CYBERPATH</h1><p class="l1">Platform belajar keamanan siber dari nol sampai mahir</p><ul class="l2"><li><b>${D.length} modul</b>berurutan, dari fondasi sampai karier</li><li><b>Materi interaktif</b>buka kartu, jawab soal, pahami konsepnya</li><li><b>Progres tersimpan</b>lanjutkan kapan saja di browser ini</li></ul><button class="go l3" onclick="start(${nx[0]})">${a[0]?"Lanjutkan belajar":"Mulai belajar"}</button>${a[0]?`<div class="l4">${a[0]} dari ${a[1]} topik selesai (${pc}%)</div>`:""}</div></section>`;scr();return}
+$("main").innerHTML=`<section class="hero full"><canvas class="nw" id="nw"></canvas><div class="in"><div><h1>Belajar keamanan siber dari nol sampai mahir</h1><p>${D.length} modul berurutan dari fondasi sampai karier. Baca materi, buka kartu interaktif, jawab soal, dan tandai topik yang selesai.${a[0]?` Progres: ${a[0]} dari ${a[1]} topik.`:""}</p><p><button class="btn p" onclick="start(${nx[0]})">${a[0]?"Lanjutkan belajar":"Mulai belajar"}</button></p></div><div class="big">${rg(0,180,"hr")}<div><b>${pc}%</b>selesai</div></div></div></section>`;
+net();setTimeout(()=>{const e=$("hr");if(e)e.style.strokeDasharray=`${(p*94.2).toFixed(1)} 94.2`},reduce?0:500);return}
 const m=D[cur-1];let h="";if(sec==="q")h=quiz(m);else{const c=cnt(m,sec),n=items(m,sec).length;h=`<div class="sh"><div class="in"><div class="crumb"><i style="--c:${col(m)}"></i>${m[0]}. ${m[2]}</div><h1>${m[0]}.${sec+1} ${m[4][sec][0]}</h1><div class="mini"><i style="width:${c/n*100}%"></i></div></div></div>`;items(m,sec).forEach((t,j)=>h+=band(m,sec,j,t))}
 $("main").innerHTML=h+`<div class="in nv"><button class="btn" onclick="step(-1)">Sebelumnya</button><button class="btn p" onclick="step(1)">Berikutnya</button></div>`}
 function enter(){const e=$("main");e.classList.remove("enter");void e.offsetWidth;e.classList.add("enter")}
@@ -67,9 +74,10 @@ function ck(id){S[id]=!S[id];sv();tree();if(!S[id])return;const m=D[+id.split(".
 const hd=document.querySelector("header");hd.insertAdjacentHTML("afterbegin",`<button class="btn mb" id="mb" aria-label="Buka menu">&#9776;</button>`);
 hd.querySelector("b a").innerHTML=`<svg class="lg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4 7 10v12c0 11 7 18 17 22 10-4 17-11 17-22V10L24 4Z"/><path d="m16 24 6 6 11-12"/></svg>CyberPath`;
 document.body.insertAdjacentHTML("beforeend",`<div id="rp"><i></i></div><div id="bk"></div><div id="ts" role="status"></div>`);
-$("mb").onclick=()=>document.body.classList.toggle("nv-open");$("bk").onclick=()=>document.body.classList.remove("nv-open");
+try{if(localStorage.getItem("cp_nv")=="off"&&innerWidth>800)document.body.classList.add("nv-off")}catch(e){}
+$("mb").onclick=()=>{if(innerWidth>800){const f=document.body.classList.toggle("nv-off");try{localStorage.setItem("cp_nv",f?"off":"on")}catch(e){}}else document.body.classList.toggle("nv-open")};$("bk").onclick=()=>document.body.classList.remove("nv-open");
 let tk;addEventListener("scroll",()=>{cancelAnimationFrame(tk);tk=requestAnimationFrame(()=>{const h=document.documentElement;$("rp").firstChild.style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;spy()})},{passive:true});
-addEventListener("keydown",e=>{const t=e.target.tagName;if(e.key=="/"&&t!="INPUT"){e.preventDefault();$("q").focus();document.body.classList.add("nv-open");return}if(t=="INPUT"||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key=="ArrowRight")step(1);if(e.key=="ArrowLeft")step(-1)});
+addEventListener("keydown",e=>{const t=e.target.tagName;if(e.key=="/"&&t!="INPUT"){e.preventDefault();$("q").focus();document.body.classList.remove("nv-off");document.body.classList.add("nv-open");return}if(t=="INPUT"||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key=="ArrowRight")step(1);if(e.key=="ArrowLeft")step(-1)});
 $("q").oninput=tree;
 $("th").onclick=()=>{const r=document.documentElement,d=r.getAttribute("data-theme")=="dark"||(!r.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme:dark)").matches);r.setAttribute("data-theme",d?"light":"dark")};
 $("ex").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="progres-cyberpath.json";a.click()};
