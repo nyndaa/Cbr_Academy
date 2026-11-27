@@ -131,6 +131,7 @@ nav{position:fixed;z-index:40;top:var(--hh);left:0;width:min(320px,86vw);height:
   margin: 0 0 6px;
   background: linear-gradient(90deg, #fff, #7ea2ff, #2cd0ff);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 .intro-sub {
