@@ -1,0 +1,20 @@
+/* Materi Modul 5: Kriptografi
+   L[n]  = penjelasan ringkas per bagian, topik dipisah tanda garis tegak
+   RICH  = pelajaran interaktif per topik, kunci "modul.bagian.topik" (mulai dari 0)
+           blok: ["p",teks] ["h",subjudul] ["call",judul,teks] ["hot",[[label,ikon,teks],...]] ["chk",[soal,[opsi],indexBenar,penjelasan]]
+   Q[n]  = kuis akhir modul, R[n] = sumber belajar */
+L[5]=[
+"Enkripsi simetris memakai satu kunci untuk enkripsi dan dekripsi; AES adalah standar saat ini (AES-256-GCM direkomendasikan). Cepat, tapi kunci harus dibagikan dengan aman.|Enkripsi asimetris memakai pasangan kunci publik dan privat. RSA dan ECC dipakai untuk pertukaran kunci dan tanda tangan; lebih lambat sehingga biasanya melindungi kunci simetris saja.|Fungsi hash menghasilkan sidik jari tetap dari data dan tidak bisa dibalik. SHA-256 dipakai untuk memeriksa integritas file. MD5 dan SHA-1 sudah tidak aman karena ada collision.|HMAC menggabungkan hash dengan kunci rahasia untuk memastikan pesan asli dan tidak diubah. Dipakai di API dan token.|Password tidak boleh disimpan polos atau hash cepat. Pakai salt unik dan KDF lambat seperti bcrypt, scrypt, atau Argon2 agar sulit di-brute force.|Tanda tangan digital: pengirim menandatangani hash pesan dengan kunci privat, penerima memverifikasi dengan kunci publik. Memberi keaslian, integritas, dan non-repudiation.",
+"PKI adalah sistem yang mengikat identitas ke kunci publik lewat sertifikat X.509 yang ditandatangani Certificate Authority (CA). Browser memercayai CA tertentu.|TLS mengamankan koneksi web. Gunakan TLS 1.2 atau 1.3 dan nonaktifkan SSL serta TLS lama. Periksa konfigurasi dengan SSL Labs.|SSH key menggantikan password: buat dengan ssh-keygen, taruh kunci publik di server, simpan kunci privat dengan passphrase dan jangan dibagikan.|PGP/GPG mengenkripsi dan menandatangani email atau file dengan model web of trust. Berguna untuk memverifikasi unduhan dan komunikasi sensitif.|Keamanan kriptografi bergantung pada kunci: buat acak, simpan terpisah, rotasi berkala. HSM adalah perangkat keras khusus penyimpan kunci yang tahan dibobol.|Kesalahan umum: membuat algoritma sendiri, kunci hardcode di kode, mode ECB, IV dipakai ulang, hash cepat untuk password, dan sertifikat tidak divalidasi.",
+"Kriptanalisis mempelajari cara memecahkan sandi: analisis frekuensi untuk sandi klasik, serangan terhadap implementasi lemah untuk sandi modern.|Padding oracle memanfaatkan pesan error tentang padding untuk mendekripsi data tanpa kunci. Mitigasi: gunakan mode terautentikasi seperti GCM dan jangan bocorkan detail error.|Side-channel membaca informasi dari waktu eksekusi, konsumsi daya, atau cache, bukan dari matematikanya. Implementasi harus constant-time.|Komputer kuantum dapat memecahkan RSA dan ECC (algoritma Shor). NIST sudah menetapkan standar post-quantum seperti ML-KEM; organisasi mulai bermigrasi.|Zero-knowledge proof membuktikan sebuah pernyataan benar tanpa membuka datanya. Dipakai di privasi, blockchain, dan autentikasi modern."
+];
+Q[5]=[
+["Untuk menyimpan password dengan aman sebaiknya memakai...",["MD5","SHA-1 tanpa salt","Argon2 atau bcrypt dengan salt","Base64"],2,"KDF lambat dengan salt membuat brute force mahal."],
+["Algoritma enkripsi simetris standar saat ini adalah...",["RSA","AES","SHA-256","Diffie-Hellman saja"],1,"AES adalah standar simetris; RSA asimetris dan SHA-256 adalah hash."],
+["Untuk apa kunci privat dipakai pada tanda tangan digital?",["Memverifikasi tanda tangan","Membuat tanda tangan","Mengompres pesan","Membuat hash"],1,"Penanda tangan memakai kunci privat; verifikasi memakai kunci publik."],
+["Mode enkripsi blok yang sebaiknya dihindari adalah...",["GCM","CBC dengan HMAC","ECB","ChaCha20-Poly1305"],2,"ECB menghasilkan blok sama dari plaintext sama sehingga pola data bocor."]
+];
+R[5]=[["Cryptopals Challenges","https://cryptopals.com"],["CryptoHack","https://cryptohack.org"],["Qualys SSL Labs","https://www.ssllabs.com/ssltest/"],["Khan Academy: Cryptography","https://www.khanacademy.org/computing/computer-science/cryptography"]];
+Object.assign(RICH,{
+
+});
