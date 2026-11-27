@@ -20,6 +20,12 @@ nav input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius
 .lv{font-weight:700;font-size:12px;margin:14px 8px 3px;color:var(--mute)}
 nav button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:7px 8px;border-radius:8px;transition:background .15s}
 nav button:hover{background:var(--alt)}nav .on{background:var(--accbg);font-weight:600}nav small{margin-left:auto;color:var(--mute);padding-left:6px}
+/* Pembeda level di sidebar: modul (paling tua) > bagian > topik (paling muda) */
+:root{--mod:#b4c9f4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--mod:#2c4b8c}}
+:root[data-theme=dark]{--mod:#2c4b8c}
+nav .on:not(.sc):not(.tp){background:var(--mod);box-shadow:inset 4px 0 0 var(--acc);font-weight:700}
+nav .on:not(.sc):not(.tp) small{color:var(--ink)}
 nav .sc{padding-left:30px;font-weight:600}nav .tp{padding-left:46px;font-size:13px;color:var(--mute)}nav .tp.now{color:var(--ink);background:var(--alt)}
 .rg{flex:none;transform:rotate(-90deg)}.rg circle{fill:none;stroke-width:4}.rg .tr{stroke:var(--line)}.rg .fg{stroke:var(--c,var(--ok));stroke-linecap:round;transition:stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)}
 .st{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none;transition:.2s}.st.ok{background:var(--ok);border-color:var(--ok)}
