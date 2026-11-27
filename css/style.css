@@ -88,3 +88,93 @@ nav{position:fixed;z-index:40;top:var(--hh);left:0;width:min(320px,86vw);height:
 .ar:disabled{visibility:hidden}.btn:disabled{opacity:.35;cursor:not-allowed}.btn:disabled:hover{border-color:var(--line)}
 
 .ar{display:none!important}
+
+/* ---------- Animasi Pembuka (Cyber Intro Splash) ---------- */
+#cp-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: radial-gradient(circle at 50% 45%, #102647 0%, #060c18 100%);
+  color: #e6edf8;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  transition: opacity .65s cubic-bezier(.2,.8,.2,1), transform .65s cubic-bezier(.2,.8,.2,1);
+}
+#cp-intro.hide {
+  opacity: 0;
+  transform: translateY(-24px) scale(1.02);
+  pointer-events: none;
+}
+.intro-box {
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+.intro-shield {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 18px;
+  color: #2cd0ff;
+  filter: drop-shadow(0 0 18px rgba(44, 208, 255, .45));
+  animation: pulseShield 1.8s ease-in-out infinite;
+}
+@keyframes pulseShield {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(44, 208, 255, .35)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 26px rgba(44, 208, 255, .75)); }
+}
+.intro-title {
+  font: 800 clamp(28px, 5vw, 38px) "Bricolage Grotesque", sans-serif;
+  letter-spacing: -.02em;
+  margin: 0 0 6px;
+  background: linear-gradient(90deg, #fff, #7ea2ff, #2cd0ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.intro-sub {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  color: #8fa6c4;
+  min-height: 20px;
+  margin-bottom: 20px;
+}
+.intro-bar {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, .1);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.intro-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #1c5ee0, #2cd0ff, #4cc88a);
+  transition: width .12s linear;
+}
+.intro-pct {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #2cd0ff;
+  letter-spacing: .08em;
+}
+.intro-skip {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(143, 166, 196, .3);
+  color: #9bb1ce;
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-size: 12px;
+  z-index: 2;
+  transition: .2s;
+}
+.intro-skip:hover {
+  border-color: #2cd0ff;
+  color: #fff;
+}

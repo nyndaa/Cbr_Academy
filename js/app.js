@@ -84,3 +84,61 @@ $("im").onclick=()=>$("fi").click();
 $("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);sv();draw();toast("Progres berhasil diimpor")}catch(x){alert("File progres tidak valid.")}};r.readAsText(f)};
 cur=window.MOD||0;const hm=/^#s(\d+|q)$/.exec(location.hash);if(hm)sec=hm[1]=="q"?"q":+hm[1];
 draw();
+
+/* ---------- Animasi Pembuka CyberPath (Boot & Shield Intro) ---------- */
+(function initCyberIntro() {
+  // Hanya tampil di halaman beranda (cur === 0) dan sekali per sesi browser
+  if (cur !== 0 || sessionStorage.getItem("cp_intro_done") || reduce) return;
+
+  document.documentElement.classList.add("lock");
+  const wrap = document.createElement("div");
+  wrap.id = "cp-intro";
+  wrap.innerHTML = `
+    <div class="intro-box">
+      <svg class="intro-shield" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 4 7 10v12c0 11 7 18 17 22 10-4 17-11 17-22V10L24 4Z"/>
+        <path d="m16 24 6 6 11-12"/>
+      </svg>
+      <h2 class="intro-title">CyberPath</h2>
+      <div class="intro-sub" id="intro-msg">&gt; Memuat modul keamanan siber...</div>
+      <div class="intro-bar"><i id="intro-fill"></i></div>
+      <div class="intro-pct" id="intro-pct">0%</div>
+    </div>
+    <button class="intro-skip" id="intro-skip">Lewati &#8594;</button>
+  `;
+  document.body.appendChild(wrap);
+
+  const steps = [
+    [18, "> Memuat modul keamanan siber..."],
+    [45, "> Menyiapkan 24 jalur kurikulum..."],
+    [76, "> Mengaktifkan lab & simulasi interaktif..."],
+    [100, "> Sistem siap. Selamat belajar!"]
+  ];
+
+  let p = 0, closed = false;
+  const fill = $("intro-fill"), pct = $("intro-pct"), msg = $("intro-msg");
+
+  const closeIntro = () => {
+    if (closed) return;
+    closed = true;
+    sessionStorage.setItem("cp_intro_done", "1");
+    wrap.classList.add("hide");
+    document.documentElement.classList.remove("lock");
+    setTimeout(() => wrap.remove(), 700);
+  };
+
+  $("intro-skip").onclick = closeIntro;
+
+  const timer = setInterval(() => {
+    p += 4;
+    if (p > 100) p = 100;
+    fill.style.width = p + "%";
+    pct.textContent = p + "%";
+    const st = steps.find(s => p <= s[0]);
+    if (st) msg.textContent = st[1];
+    if (p >= 100) {
+      clearInterval(timer);
+      setTimeout(closeIntro, 380);
+    }
+  }, 55);
+})();
