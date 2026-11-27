@@ -26,7 +26,14 @@ nav button:hover{background:var(--alt)}nav .on{background:var(--accbg);font-weig
 :root[data-theme=dark]{--mod:#2c4b8c}
 nav .on:not(.sc):not(.tp){background:var(--mod);box-shadow:inset 4px 0 0 var(--acc);font-weight:700}
 nav .on:not(.sc):not(.tp) small{color:var(--ink)}
-nav .sc{padding-left:30px;font-weight:600}nav .tp{padding-left:46px;font-size:13px;color:var(--mute)}nav .tp.now{color:var(--ink);background:var(--alt)}
+/* Tata letak bertingkat: modul (terbesar) > bagian (menjorok, lebih kecil) > topik (menjorok lagi, paling kecil) */
+nav button:not(.sc):not(.tp){font-weight:600;font-size:14.5px}
+nav .sc{margin:2px 0 2px 16px;width:calc(100% - 16px);padding:6px 8px 6px 14px;font-size:13px;font-weight:600;border-left:2px solid var(--line);border-radius:0 8px 8px 0}
+nav .sc.on{border-left-color:var(--acc)}
+nav .sc small{font-size:11.5px}
+nav .tp{margin-left:32px;width:calc(100% - 32px);padding:5px 8px 5px 12px;font-size:12.5px;font-weight:400;color:var(--mute);border-left:2px solid var(--line);border-radius:0 8px 8px 0}
+nav .tp .st{width:10px;height:10px}
+nav .tp.now{color:var(--ink);background:var(--alt);border-left-color:var(--ring)}
 .rg{flex:none;transform:rotate(-90deg)}.rg circle{fill:none;stroke-width:4}.rg .tr{stroke:var(--line)}.rg .fg{stroke:var(--c,var(--ok));stroke-linecap:round;transition:stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)}
 .st{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none;transition:.2s}.st.ok{background:var(--ok);border-color:var(--ok)}
 main{min-width:0}main.enter{animation:in .55s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateY(14px)}}
