@@ -1,48 +1,96 @@
-/* Mesin tampilan CyberPath: membaca data/kurikulum.js dan data/modul-NN.js */
-var K="cyberpath",S={},cur=0,sec=0,RV={},QA={};
+/* Mesin tampilan CyberPath v2: membaca data/kurikulum.js dan data/modul-NN.js
+   Format data dan kunci progres (localStorage "cyberpath") sama seperti sebelumnya. */
+var K="cyberpath",S={},cur=0,sec=0,RV={},QA={},BL={},flt=-1;
 try{S=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
 const $=i=>document.getElementById(i),sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const items=(m,i)=>m[4][i][1].split(";"),cnt=(m,i)=>items(m,i).filter((_,j)=>S[`${m[0]}.${i}.${j}`]).length;
 const tot=m=>m[4].reduce((a,s)=>a+s[1].split(";").length,0),dn=m=>m[4].reduce((a,_,i)=>a+cnt(m,i),0);
 const all=()=>D.reduce((a,m)=>[a[0]+dn(m),a[1]+tot(m)],[0,0]);
-function tree(){const q=$("q").value.toLowerCase();let h=`<button class="${cur?"":"on"}" onclick="go(0)"><b>Beranda</b></button>`,l="";
+const col=m=>LC[LV.indexOf(m[1])],reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const rg=(p,s,id)=>`<svg class="rg" width="${s}" height="${s}" viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="15"/><circle class="fg" ${id?`id="${id}"`:""} cx="18" cy="18" r="15" style="stroke-dasharray:${(p*94.2).toFixed(1)} 94.2"/></svg>`;
+function toast(t){const e=$("ts");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
+
+/* ---------- Intro pembuka (sekali per sesi browser) ---------- */
+function intro(){if(reduce)return;try{if(sessionStorage.getItem("cp_intro"))return;sessionStorage.setItem("cp_intro",1)}catch(e){}
+const s=document.createElement("div");s.id="sp";
+s.innerHTML=`<div class="pn t"></div><div class="pn b"></div><div class="c"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4 7 10v12c0 11 7 18 17 22 10-4 17-11 17-22V10L24 4Z"/><path d="m16 24 6 6 11-12"/></svg><h1 id="spt">CYBERPATH</h1><ul><li>Memuat ${D.length} modul</li><li>Membaca progres belajarmu</li><li>Siap dipakai</li></ul><i class="pb"><b></b></i></div><button id="sk">Lewati</button>`;
+document.body.append(s);document.documentElement.classList.add("lock");
+const T="CYBERPATH",G="01#$%&@*<>/",el=$("spt");let n=0;const iv=setInterval(()=>{n+=.28;el.textContent=[...T].map((c,i)=>i<n?c:G[Math.random()*G.length|0]).join("");if(n>T.length){clearInterval(iv);el.textContent=T}},45);
+let done=0;const end=()=>{if(done)return;done=1;clearInterval(iv);s.classList.add("go");document.documentElement.classList.remove("lock");setTimeout(()=>s.remove(),1050)};
+const to=setTimeout(end,3000);$("sk").onclick=s.onclick=()=>{clearTimeout(to);end()}}
+
+/* ---------- Sidebar ---------- */
+function tree(){const nv=document.querySelector("nav"),st=nv.scrollTop,q=$("q").value.toLowerCase();let h=`<button class="${cur?"":"on"}" onclick="go(0)"><b>Beranda</b></button>`,l="";
 D.forEach(m=>{if(q&&JSON.stringify(m).toLowerCase().indexOf(q)<0)return;if(m[1]!=l){l=m[1];h+=`<div class="lv">${l}</div>`}
-const on=m[0]==cur;h+=`<button class="${on?"on":""}" onclick="go(${m[0]})"><i class="dot" style="background:${LC[LV.indexOf(m[1])]}"></i>${m[0]}. ${m[2]}<small>${dn(m)}/${tot(m)}</small></button>`;
+const on=m[0]==cur;h+=`<button class="${on?"on":""}" style="--c:${col(m)}" onclick="go(${m[0]})">${rg(dn(m)/tot(m),20)}<span>${m[0]}. ${m[2]}</span><small>${dn(m)}/${tot(m)}</small></button>`;
 if(on){m[4].forEach((s,i)=>{h+=`<button class="sc${sec===i?" on":""}" onclick="go(${m[0]},${i})">${m[0]}.${i+1} ${s[0]}<small>${cnt(m,i)}/${items(m,i).length}</small></button>`;
 if(sec===i)items(m,i).forEach((t,j)=>{h+=`<button class="tp" onclick="jump(${j})"><i class="st${S[m[0]+"."+i+"."+j]?" ok":""}"></i>${t}</button>`})});
 h+=`<button class="sc${sec==="q"?" on":""}" onclick="go(${m[0]},'q')">${m[0]}.${m[4].length+1} Kuis dan sumber belajar</button>`}});
-$("list").innerHTML=h;const a=all();$("hb").style.width=a[0]/a[1]*100+"%";$("ht").textContent=Math.round(a[0]/a[1]*100)+"%"}
-function blk(b,k){const t=b[0];if(t=="p")return`<p>${b[1]}</p>`;if(t=="h")return`<h3>${b[1]}</h3>`;
+$("list").innerHTML=h;nv.scrollTop=st;const a=all(),p=a[0]/a[1];$("hb").style.width=p*100+"%";$("ht").textContent=Math.round(p*100)+"%";spy()}
+
+/* ---------- Blok materi (diperbarui di tempat, tanpa render ulang halaman) ---------- */
+function bi(b,k){const t=b[0];if(t=="p")return`<p>${b[1]}</p>`;if(t=="h")return`<h3>${b[1]}</h3>`;
 if(t=="call")return`<div class="cl"><b>${b[1]}</b><p>${b[2]}</p></div>`;
-if(t=="hot"){const o=RV[k];let h=`<p class="hint">Pilih ikon untuk membaca lebih lanjut.</p><div class="hot">`;
-b[1].forEach((x,i)=>{h+=`<div class="hi"><button class="hb${o===i?" sel":""}${RV[k+"s"+i]?" seen":""}" onclick="hp('${k}',${i})" aria-label="${x[0]}">${x[1]}</button>${x[0]}</div>`});
+if(t=="hot"){const o=RV[k];let h=`<p class="hint">Pilih salah satu kartu untuk membaca lebih lanjut.</p><div class="hot">`;
+b[1].forEach((x,i)=>{h+=`<button class="hb${o===i?" sel":""}${RV[k+"s"+i]?" seen":""}" onclick="hp('${k}',${i})"><span>${x[1]}</span>${x[0]}</button>`});
 h+="</div>";if(o!=null)h+=`<div class="hd"><b>${b[1][o][0]}</b><p>${b[1][o][2]}</p></div>`;return h}
-if(t=="chk"){const q=b[1],a=RV[k];let h=`<div class="q"><p>${q[0]}</p>`;q[1].forEach((o,y)=>{h+=`<button class="o${a!=null?(y==q[2]?" ok":y==a?" no":""):""}" ${a!=null?"disabled":""} onclick="hp('${k}',${y})">${o}</button>`});return h+(a!=null?`<div class="ex">${q[3]}</div>`:"")+"</div>"}return""}
+if(t=="chk"){const q=b[1],a=RV[k];let h=`<div class="q"><p>${q[0]}</p>`;q[1].forEach((o,y)=>{h+=`<button class="o${a!=null?(y==q[2]?" ok":y==a?" no":""):""}" ${a!=null?"disabled":""} onclick="hp('${k}',${y})">${o}</button>`});return h+(a!=null?`<div class="ex">${a==q[2]?"Benar. ":"Belum tepat. "}${q[3]}</div>`:"")+"</div>"}return""}
+function blk(b,k){BL[k]=b;return`<div id="b${k}">${bi(b,k)}</div>`}
 function band(m,i,j,t){const id=`${m[0]}.${i}.${j}`,tx=L[m[0]]&&L[m[0]][i]?L[m[0]][i].split("|")[j]:"Materi topik ini sedang disusun.";
 const bl=RICH[id]||[["p",tx]];let h=`<section class="bd${j%2?" alt":""}" id="t${j}"><div class="in"><h2>${m[0]}.${i+1}.${j+1} ${t}</h2>`;
 bl.forEach((b,x)=>h+=blk(b,`${id}.${x}`));return h+`<label class="dn"><input type="checkbox" onchange="ck('${id}')"${S[id]?" checked":""}> Tandai selesai</label></div></section>`}
-function quiz(m){let h=`<div class="sh"><div class="in"><div class="crumb">${m[0]}. ${m[2]}</div><h1>${m[0]}.${m[4].length+1} Kuis dan sumber belajar</h1></div></div><section class="bd"><div class="in">`;const qs=Q[m[0]];
-if(qs)qs.forEach((q,x)=>{const a=QA[m[0]+"."+x];h+=`<div class="q"><p>${q[0]}</p>`;q[1].forEach((o,y)=>{h+=`<button class="o${a!=null?(y==q[2]?" ok":y==a?" no":""):""}" ${a!=null?"disabled":""} onclick="qa(${m[0]},${x},${y})">${o}</button>`});h+=(a!=null?`<div class="ex">${q[3]}</div>`:"")+"</div>"});else h+="<p>Kuis modul ini sedang disusun.</p>";
+
+/* ---------- Kuis ---------- */
+function quiz(m){const qs=Q[m[0]]||[],ans=qs.filter((_,x)=>QA[m[0]+"."+x]!=null).length,sc=qs.filter((q,x)=>QA[m[0]+"."+x]==q[2]).length,best=S["qz."+m[0]];
+let h=`<div class="sh"><div class="in"><div class="crumb"><i style="--c:${col(m)}"></i>${m[0]}. ${m[2]}</div><h1>${m[0]}.${m[4].length+1} Kuis dan sumber belajar</h1></div></div><section class="bd"><div class="in">`;
+if(qs.length){h+=`<div class="score">${rg(sc/qs.length,52)}<div><b>${sc} / ${qs.length}</b><br><span>${ans<qs.length?`${ans} dari ${qs.length} soal dijawab`:sc==qs.length?"Sempurna. Lanjut ke modul berikutnya.":"Selesai. Ulangi untuk memperbaiki skor."}${best!=null?` Skor terbaik: ${best}/${qs.length}.`:""}</span></div>${ans?`<button class="btn" onclick="rq(${m[0]})">Ulangi kuis</button>`:""}</div>`;
+qs.forEach((q,x)=>{const a=QA[m[0]+"."+x];h+=`<div class="q"><p>${x+1}. ${q[0]}</p>`;q[1].forEach((o,y)=>{h+=`<button class="o${a!=null?(y==q[2]?" ok":y==a?" no":""):""}" ${a!=null?"disabled":""} onclick="qa(${m[0]},${x},${y})">${o}</button>`});h+=(a!=null?`<div class="ex">${q[3]}</div>`:"")+"</div>"})}else h+="<p>Kuis modul ini sedang disusun.</p>";
 return h+`<h3>Sumber belajar</h3><div class="res">`+(R[m[0]]||[]).concat(RD).map(r=>`<a target="_blank" rel="noopener" href="${r[1]}">${r[0]}</a>`).join("")+"</div></div></section>"}
+
+/* ---------- Beranda ---------- */
+function cards(){let h=`<div class="chips"><button class="chip${flt<0?" on":""}" onclick="fl(-1)">Semua level</button>`+LV.map((n,i)=>`<button class="chip${flt==i?" on":""}" onclick="fl(${i})">${n}</button>`).join("")+"</div>";
+LV.forEach((n,i)=>{if(flt>=0&&flt!=i)return;h+=`<h3 class="lh" style="border-color:${LC[i]}">${n}</h3><div class="grid">`;D.filter(m=>m[1]==n).forEach(m=>{const d=dn(m),t=tot(m);h+=`<button class="card${d==t?" fin":""}" style="--c:${LC[i]}" onclick="go(${m[0]})">${rg(d/t,40)}<div><b>${m[0]}. ${m[2]}</b><span>${d==t?"Selesai":d?`${d} dari ${t} topik`:"Belum dimulai"}</span></div></button>`});h+="</div>"});$("gr").innerHTML=h}
+function fl(i){flt=i;cards()}
+function net(){const c=$("nw");if(!c||reduce)return;const x=c.getContext("2d");let w,h,P=[],mx=-9e3,my=-9e3;
+const rs=()=>{w=c.width=c.offsetWidth;h=c.height=c.offsetHeight;P=Array.from({length:Math.min(55,w/20|0)},()=>({x:Math.random()*w,y:Math.random()*h,vx:Math.random()-.5,vy:Math.random()-.5}))};rs();
+c.parentNode.onmousemove=e=>{const r=c.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top};c.parentNode.onmouseleave=()=>{mx=my=-9e3};
+(function f(){if(!c.isConnected)return;const k=getComputedStyle(c).color;x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle=k;
+P.forEach((p,i)=>{p.x+=p.vx*.3;p.y+=p.vy*.3;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;x.globalAlpha=.6;x.beginPath();x.arc(p.x,p.y,1.8,0,7);x.fill();
+for(let j=i+1;j<P.length;j++){const d=Math.hypot(p.x-P[j].x,p.y-P[j].y);if(d<110){x.globalAlpha=(1-d/110)*.35;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(P[j].x,P[j].y);x.stroke()}}
+const d=Math.hypot(p.x-mx,p.y-my);if(d<150){x.globalAlpha=(1-d/150)*.9;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(mx,my);x.stroke()}});requestAnimationFrame(f)})()}
+
 function view(){$("al").style.display=$("ar").style.display=cur?"":"none";
-if(!cur){const a=all(),nx=D.find(m=>dn(m)<tot(m))||D[0];let h=`<div class="in"><div class="hero"><h1>Belajar keamanan siber dari nol sampai mahir</h1><p>24 modul berurutan dari fondasi sampai karier. Baca materi, buka ikon interaktif, jawab soal, dan tandai topik yang selesai. Progres: ${a[0]} dari ${a[1]} topik.</p><p><button class="btn p" onclick="go(${nx[0]})">${a[0]?"Lanjutkan: ":"Mulai: "}${nx[2]}</button></p></div>`;
-LV.forEach((n,i)=>{h+=`<h3 class="lh" style="border-color:${LC[i]}">${n}</h3><div class="grid">`;D.filter(m=>m[1]==n).forEach(m=>{h+=`<button class="card" onclick="go(${m[0]})"><b>${m[0]}. ${m[2]}</b><span>${dn(m)} dari ${tot(m)} topik</span><div class="mini"><i style="width:${dn(m)/tot(m)*100}%"></i></div></button>`});h+="</div>"});
-$("main").innerHTML=h+"</div>";return}
-const m=D[cur-1];let h="";if(sec==="q")h=quiz(m);else{h=`<div class="sh"><div class="in"><div class="crumb">${m[0]}. ${m[2]}</div><h1>${m[0]}.${sec+1} ${m[4][sec][0]}</h1></div></div>`;items(m,sec).forEach((t,j)=>h+=band(m,sec,j,t))}
+if(!cur){const a=all(),nx=D.find(m=>dn(m)<tot(m))||D[0],p=a[0]/a[1],pc=Math.round(p*100);
+$("main").innerHTML=`<div class="hero"><canvas class="nw" id="nw"></canvas><div class="in"><div><h1>Belajar keamanan siber dari nol sampai mahir</h1><p>${D.length} modul berurutan dari fondasi sampai karier. Baca materi, buka kartu interaktif, jawab soal, dan tandai topik yang selesai. Progres: ${a[0]} dari ${a[1]} topik.</p><p><button class="btn p" onclick="go(${nx[0]})">${a[0]?"Lanjutkan: ":"Mulai: "}${nx[2]}</button></p><button class="ghost" onclick="sessionStorage.removeItem('cp_intro');location.reload()">Putar ulang intro</button></div><div class="big">${rg(0,180,"hr")}<div><b>${pc}%</b>selesai</div></div></div></div><div class="in" style="max-width:980px"><div id="gr"></div><div style="height:60px"></div></div>`;
+cards();net();setTimeout(()=>{const e=$("hr");if(e)e.style.strokeDasharray=`${(p*94.2).toFixed(1)} 94.2`},reduce?0:350);return}
+const m=D[cur-1];let h="";if(sec==="q")h=quiz(m);else{const c=cnt(m,sec),n=items(m,sec).length;h=`<div class="sh"><div class="in"><div class="crumb"><i style="--c:${col(m)}"></i>${m[0]}. ${m[2]}</div><h1>${m[0]}.${sec+1} ${m[4][sec][0]}</h1><div class="mini"><i style="width:${c/n*100}%"></i></div></div></div>`;items(m,sec).forEach((t,j)=>h+=band(m,sec,j,t))}
 $("main").innerHTML=h+`<div class="in nv"><button class="btn" onclick="step(-1)">Sebelumnya</button><button class="btn p" onclick="step(1)">Berikutnya</button></div>`}
-function draw(){view();tree()}
+function enter(){const e=$("main");e.classList.remove("enter");void e.offsetWidth;e.classList.add("enter")}
+function draw(){view();tree();enter()}
+
+/* ---------- Navigasi dan interaksi ---------- */
 const pg=n=>n?`modul-${String(n).padStart(2,"0")}.html`:"index.html";
-function go(n,s){if(n<0||n>D.length)return;if(n!==cur){location.href=pg(n)+(n&&s!==undefined?"#s"+s:"");return}sec=s===undefined?0:s;location.hash=n?"s"+sec:"";draw();scrollTo(0,0)}
+function go(n,s){if(n<0||n>D.length)return;document.body.classList.remove("nv-open");if(n!==cur){location.href=pg(n)+(n&&s!==undefined?"#s"+s:"");return}sec=s===undefined?0:s;location.hash=n?"s"+sec:"";draw();scrollTo(0,0)}
 function step(d){if(!cur)return;const n=D[cur-1][4].length,t=(sec==="q"?n:sec)+d;if(t<0){if(cur>1)go(cur-1,"q");return}if(t>n){if(cur<D.length)go(cur+1,0);return}go(cur,t==n?"q":t)}
-function jump(j){const e=$("t"+j);if(e)e.scrollIntoView({behavior:"smooth"})}
-function keep(){const y=scrollY;view();scrollTo(0,y)}
-function hp(k,i){RV[k]=i;RV[k+"s"+i]=1;keep()}
-function qa(m,x,y){QA[m+"."+x]=y;keep()}
-function ck(id){S[id]=!S[id];sv();tree()}
+function jump(j){const e=$("t"+j);document.body.classList.remove("nv-open");if(e)e.scrollIntoView({behavior:reduce?"auto":"smooth"})}
+function spy(){if(!cur||sec==="q")return;let a=0;document.querySelectorAll(".bd").forEach((b,i)=>{if(b.getBoundingClientRect().top<innerHeight*.4)a=i});document.querySelectorAll("nav .tp").forEach((t,i)=>t.classList.toggle("now",i==a))}
+function hp(k,i){const b=BL[k];RV[k]=b[0]=="hot"&&RV[k]===i?null:i;RV[k+"s"+i]=1;$("b"+k).innerHTML=bi(b,k)}
+function qa(m,x,y){QA[m+"."+x]=y;const qs=Q[m],sc=qs.filter((q,i)=>QA[m+"."+i]==q[2]).length;
+if(qs.every((_,i)=>QA[m+"."+i]!=null)){if(!(S["qz."+m]>=sc)){S["qz."+m]=sc;sv()}toast(`Kuis selesai: ${sc} dari ${qs.length} benar`)}const y0=scrollY;view();scrollTo(0,y0)}
+function rq(m){Q[m].forEach((_,i)=>delete QA[m+"."+i]);view();scrollTo(0,0)}
+function ck(id){S[id]=!S[id];sv();tree();if(!S[id])return;const m=D[+id.split(".")[0]-1],d=dn(m),t=tot(m);toast(d==t?"Modul selesai. Lanjut ke kuis!":`Tersimpan: ${d} dari ${t} topik di modul ini`)}
+
+/* ---------- Pemasangan ---------- */
+const hd=document.querySelector("header");hd.insertAdjacentHTML("afterbegin",`<button class="btn mb" id="mb" aria-label="Buka menu">&#9776;</button>`);
+hd.querySelector("b a").innerHTML=`<svg class="lg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4 7 10v12c0 11 7 18 17 22 10-4 17-11 17-22V10L24 4Z"/><path d="m16 24 6 6 11-12"/></svg>CyberPath`;
+document.body.insertAdjacentHTML("beforeend",`<div id="rp"><i></i></div><div id="bk"></div><div id="ts" role="status"></div>`);
+$("mb").onclick=()=>document.body.classList.toggle("nv-open");$("bk").onclick=()=>document.body.classList.remove("nv-open");
+let tk;addEventListener("scroll",()=>{cancelAnimationFrame(tk);tk=requestAnimationFrame(()=>{const h=document.documentElement;$("rp").firstChild.style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;spy()})},{passive:true});
+addEventListener("keydown",e=>{const t=e.target.tagName;if(e.key=="/"&&t!="INPUT"){e.preventDefault();$("q").focus();document.body.classList.add("nv-open");return}if(t=="INPUT"||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key=="ArrowRight")step(1);if(e.key=="ArrowLeft")step(-1)});
 $("q").oninput=tree;
 $("th").onclick=()=>{const r=document.documentElement,d=r.getAttribute("data-theme")=="dark"||(!r.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme:dark)").matches);r.setAttribute("data-theme",d?"light":"dark")};
 $("ex").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="progres-cyberpath.json";a.click()};
 $("im").onclick=()=>$("fi").click();
-$("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);sv();draw()}catch(x){alert("File progres tidak valid.")}};r.readAsText(f)};
+$("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);sv();draw();toast("Progres berhasil diimpor")}catch(x){alert("File progres tidak valid.")}};r.readAsText(f)};
 cur=window.MOD||0;const hm=/^#s(\d+|q)$/.exec(location.hash);if(hm)sec=hm[1]=="q"?"q":+hm[1];
-draw();
+intro();draw();
