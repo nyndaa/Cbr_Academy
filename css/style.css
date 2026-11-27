@@ -84,3 +84,7 @@ body.land .mb{display:none}
 .full h1{animation-delay:.2s!important}.full p:nth-of-type(1){animation-delay:.55s!important}.full p:nth-of-type(2){animation-delay:.85s!important}.full .big{animation-delay:.5s}
 .out .full .in{opacity:0;transform:translateY(-24px) scale(.97)}
 @media(max-width:800px){.hero.full .in{grid-template-columns:1fr;gap:24px}}
+
+.ar:disabled{visibility:hidden}.btn:disabled{opacity:.35;cursor:not-allowed}.btn:disabled:hover{border-color:var(--line)}
+
+.ar{display:none!important}
