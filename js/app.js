@@ -10,19 +10,10 @@ const col=m=>LC[LV.indexOf(m[1])],reduce=matchMedia("(prefers-reduced-motion:red
 const rg=(p,s,id)=>`<svg class="rg" width="${s}" height="${s}" viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="15"/><circle class="fg" ${id?`id="${id}"`:""} cx="18" cy="18" r="15" style="stroke-dasharray:${(p*94.2).toFixed(1)} 94.2"/></svg>`;
 function toast(t){const e=$("ts");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
 
-/* ---------- Intro pembuka (sekali per sesi browser) ---------- */
-function intro(){if(reduce)return;try{if(sessionStorage.getItem("cp_intro"))return;sessionStorage.setItem("cp_intro",1)}catch(e){}
-const s=document.createElement("div");s.id="sp";
-s.innerHTML=`<div class="pn t"></div><div class="pn b"></div><div class="c"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4 7 10v12c0 11 7 18 17 22 10-4 17-11 17-22V10L24 4Z"/><path d="m16 24 6 6 11-12"/></svg><h1 id="spt">CYBERPATH</h1><ul><li>Memuat ${D.length} modul</li><li>Membaca progres belajarmu</li><li>Siap dipakai</li></ul><i class="pb"><b></b></i></div><button id="sk">Lewati</button>`;
-document.body.append(s);document.documentElement.classList.add("lock");
-const T="CYBERPATH",G="01#$%&@*<>/",el=$("spt");let n=0;const iv=setInterval(()=>{n+=.28;el.textContent=[...T].map((c,i)=>i<n?c:G[Math.random()*G.length|0]).join("");if(n>T.length){clearInterval(iv);el.textContent=T}},45);
-let done=0;const end=()=>{if(done)return;done=1;clearInterval(iv);s.classList.add("go");document.documentElement.classList.remove("lock");setTimeout(()=>s.remove(),1050)};
-const to=setTimeout(end,3000);$("sk").onclick=s.onclick=()=>{clearTimeout(to);end()}}
-
 /* ---------- Sidebar ---------- */
 function tree(){const nv=document.querySelector("nav"),st=nv.scrollTop,q=$("q").value.toLowerCase();let h=`<button class="${cur?"":"on"}" onclick="go(0)"><b>Beranda</b></button>`,l="";
 D.forEach(m=>{if(q&&JSON.stringify(m).toLowerCase().indexOf(q)<0)return;if(m[1]!=l){l=m[1];h+=`<div class="lv">${l}</div>`}
-const on=m[0]==cur;h+=`<button class="${on?"on":""}" style="--c:${col(m)}" onclick="go(${m[0]})">${rg(dn(m)/tot(m),20)}<span>${m[0]}. ${m[2]}</span><small>${dn(m)}/${tot(m)}</small></button>`;
+const on=m[0]==cur;h+=`<button class="${on?"on":""}" style="--c:${col(m)}" onclick="go(${m[0]})"><i class="dot"></i><span>${m[0]}. ${m[2]}</span><small>${dn(m)}/${tot(m)}</small></button>`;
 if(on){m[4].forEach((s,i)=>{h+=`<button class="sc${sec===i?" on":""}" onclick="go(${m[0]},${i})">${m[0]}.${i+1} ${s[0]}<small>${cnt(m,i)}/${items(m,i).length}</small></button>`;
 if(sec===i)items(m,i).forEach((t,j)=>{h+=`<button class="tp" onclick="jump(${j})"><i class="st${S[m[0]+"."+i+"."+j]?" ok":""}"></i>${t}</button>`})});
 h+=`<button class="sc${sec==="q"?" on":""}" onclick="go(${m[0]},'q')">${m[0]}.${m[4].length+1} Kuis dan sumber belajar</button>`}});
@@ -48,21 +39,13 @@ qs.forEach((q,x)=>{const a=QA[m[0]+"."+x];h+=`<div class="q"><p>${x+1}. ${q[0]}<
 return h+`<h3>Sumber belajar</h3><div class="res">`+(R[m[0]]||[]).concat(RD).map(r=>`<a target="_blank" rel="noopener" href="${r[1]}">${r[0]}</a>`).join("")+"</div></div></section>"}
 
 /* ---------- Beranda ---------- */
-function cards(){let h=`<div class="chips"><button class="chip${flt<0?" on":""}" onclick="fl(-1)">Semua level</button>`+LV.map((n,i)=>`<button class="chip${flt==i?" on":""}" onclick="fl(${i})">${n}</button>`).join("")+"</div>";
-LV.forEach((n,i)=>{if(flt>=0&&flt!=i)return;h+=`<h3 class="lh" style="border-color:${LC[i]}">${n}</h3><div class="grid">`;D.filter(m=>m[1]==n).forEach(m=>{const d=dn(m),t=tot(m);h+=`<button class="card${d==t?" fin":""}" style="--c:${LC[i]}" onclick="go(${m[0]})">${rg(d/t,40)}<div><b>${m[0]}. ${m[2]}</b><span>${d==t?"Selesai":d?`${d} dari ${t} topik`:"Belum dimulai"}</span></div></button>`});h+="</div>"});$("gr").innerHTML=h}
-function fl(i){flt=i;cards()}
-function net(){const c=$("nw");if(!c||reduce)return;const x=c.getContext("2d");let w,h,P=[],mx=-9e3,my=-9e3;
-const rs=()=>{w=c.width=c.offsetWidth;h=c.height=c.offsetHeight;P=Array.from({length:Math.min(55,w/20|0)},()=>({x:Math.random()*w,y:Math.random()*h,vx:Math.random()-.5,vy:Math.random()-.5}))};rs();
-c.parentNode.onmousemove=e=>{const r=c.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top};c.parentNode.onmouseleave=()=>{mx=my=-9e3};
-(function f(){if(!c.isConnected)return;const k=getComputedStyle(c).color;x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle=k;
-P.forEach((p,i)=>{p.x+=p.vx*.3;p.y+=p.vy*.3;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;x.globalAlpha=.6;x.beginPath();x.arc(p.x,p.y,1.8,0,7);x.fill();
-for(let j=i+1;j<P.length;j++){const d=Math.hypot(p.x-P[j].x,p.y-P[j].y);if(d<110){x.globalAlpha=(1-d/110)*.35;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(P[j].x,P[j].y);x.stroke()}}
-const d=Math.hypot(p.x-mx,p.y-my);if(d<150){x.globalAlpha=(1-d/150)*.9;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(mx,my);x.stroke()}});requestAnimationFrame(f)})()}
+function scr(){const el=$("ldt");if(!el||reduce)return;const T="CYBERPATH",G="01#$%&@*<>/";let n=-3;const iv=setInterval(()=>{n+=.28;el.textContent=[...T].map((c,i)=>i<n?c:G[Math.random()*G.length|0]).join("");if(n>T.length){clearInterval(iv);el.textContent=T}},45)}
+function start(n){document.body.classList.add("out");setTimeout(()=>go(n),reduce?0:550)}
 
 function view(){$("al").style.display=$("ar").style.display=cur?"":"none";
 if(!cur){const a=all(),nx=D.find(m=>dn(m)<tot(m))||D[0],p=a[0]/a[1],pc=Math.round(p*100);
-$("main").innerHTML=`<div class="hero"><canvas class="nw" id="nw"></canvas><div class="in"><div><h1>Belajar keamanan siber dari nol sampai mahir</h1><p>${D.length} modul berurutan dari fondasi sampai karier. Baca materi, buka kartu interaktif, jawab soal, dan tandai topik yang selesai. Progres: ${a[0]} dari ${a[1]} topik.</p><p><button class="btn p" onclick="go(${nx[0]})">${a[0]?"Lanjutkan: ":"Mulai: "}${nx[2]}</button></p><button class="ghost" onclick="sessionStorage.removeItem('cp_intro');location.reload()">Putar ulang intro</button></div><div class="big">${rg(0,180,"hr")}<div><b>${pc}%</b>selesai</div></div></div></div><div class="in" style="max-width:980px"><div id="gr"></div><div style="height:60px"></div></div>`;
-cards();net();setTimeout(()=>{const e=$("hr");if(e)e.style.strokeDasharray=`${(p*94.2).toFixed(1)} 94.2`},reduce?0:350);return}
+document.body.classList.add("land");
+$("main").innerHTML=`<section class="ld"><div class="ldc"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4 7 10v12c0 11 7 18 17 22 10-4 17-11 17-22V10L24 4Z"/><path d="m16 24 6 6 11-12"/></svg><h1 id="ldt">CYBERPATH</h1><p class="l1">Platform belajar keamanan siber dari nol sampai mahir</p><ul class="l2"><li><b>${D.length} modul</b>berurutan, dari fondasi sampai karier</li><li><b>Materi interaktif</b>buka kartu, jawab soal, pahami konsepnya</li><li><b>Progres tersimpan</b>lanjutkan kapan saja di browser ini</li></ul><button class="go l3" onclick="start(${nx[0]})">${a[0]?"Lanjutkan belajar":"Mulai belajar"}</button>${a[0]?`<div class="l4">${a[0]} dari ${a[1]} topik selesai (${pc}%)</div>`:""}</div></section>`;scr();return}
 const m=D[cur-1];let h="";if(sec==="q")h=quiz(m);else{const c=cnt(m,sec),n=items(m,sec).length;h=`<div class="sh"><div class="in"><div class="crumb"><i style="--c:${col(m)}"></i>${m[0]}. ${m[2]}</div><h1>${m[0]}.${sec+1} ${m[4][sec][0]}</h1><div class="mini"><i style="width:${c/n*100}%"></i></div></div></div>`;items(m,sec).forEach((t,j)=>h+=band(m,sec,j,t))}
 $("main").innerHTML=h+`<div class="in nv"><button class="btn" onclick="step(-1)">Sebelumnya</button><button class="btn p" onclick="step(1)">Berikutnya</button></div>`}
 function enter(){const e=$("main");e.classList.remove("enter");void e.offsetWidth;e.classList.add("enter")}
@@ -93,4 +76,4 @@ $("ex").onclick=()=>{const a=document.createElement("a");a.href=URL.createObject
 $("im").onclick=()=>$("fi").click();
 $("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);sv();draw();toast("Progres berhasil diimpor")}catch(x){alert("File progres tidak valid.")}};r.readAsText(f)};
 cur=window.MOD||0;const hm=/^#s(\d+|q)$/.exec(location.hash);if(hm)sec=hm[1]=="q"?"q":+hm[1];
-intro();draw();
+draw();
